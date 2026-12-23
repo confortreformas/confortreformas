@@ -12,7 +12,7 @@ import Base from '../layouts/Base.astro';
 import { path } from '../lib/paths.ts';
 
 const description =
-  'Reformas de cocinas, baños y viviendas en Castellón. Fontanería, electricidad, albañilería, alicatado, carpintería y pintura. Pide presupuesto por WhatsApp o teléfono.';
+  'Empresa de reformas integrales en Castellón: cocinas, baños y viviendas. Fontanería, electricidad, albañilería, alicatado, carpintería y pintura. Pide presupuesto por WhatsApp o teléfono.';
 const url = new URL(path(), Astro.site).href;
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -34,7 +34,7 @@ const jsonLd = {
 };
 ---
 
-<Base title="Reformas en Castellón | Confort Reformas" description={description} jsonLd={jsonLd}>
+<Base title="Reformas integrales en Castellón | Confort Reformas" description={description} jsonLd={jsonLd}>
   <Hero />
   <Services />
   <Process />

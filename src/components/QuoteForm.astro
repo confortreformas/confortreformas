@@ -10,7 +10,7 @@ import { path } from '../lib/paths.ts';
   <div class="container section quote__grid">
     <div>
       <h2>Pide tu presupuesto</h2>
-      <p>Cuéntanos qué quieres reformar y Leonard te llamará para hablarlo.</p>
+      <p>Cuéntanos qué quieres reformar y nuestro equipo te llamará para estudiarlo contigo.</p>
       <p>
         Si lo tienes más a mano, <a href={whatsappUrl()} target="_blank" rel="noopener">mándanos un WhatsApp</a> con fotos
         del espacio.
@@ -67,7 +67,7 @@ import { path } from '../lib/paths.ts';
         </div>
         <button class="btn btn--primary" type="submit">Enviar solicitud</button>
         <p class="small">
-          {BUSINESS.owner} usará tus datos solo para contestarte. Puedes pedir que los borre en {BUSINESS.email}.
+          {BUSINESS.name} usará tus datos solo para contestarte. Puedes pedir que los borre en {BUSINESS.email}.
         </p>
         <div class="failure" role="alert" tabindex="-1" data-failure hidden>
           No se ha podido enviar. <a href={whatsappUrl()} target="_blank" rel="noopener">Mándalo por WhatsApp</a>: el mensaje
@@ -76,7 +76,7 @@ import { path } from '../lib/paths.ts';
       </form>
       <div class="success" role="status" tabindex="-1" data-success hidden>
         <h3>Solicitud enviada</h3>
-        <p>Leonard te llamará al teléfono que nos has dado. Si te corre prisa, llama al {BUSINESS.phone.display}.</p>
+        <p>Nuestro equipo te llamará al teléfono que nos has dado. Si te corre prisa, llama al {BUSINESS.phone.display}.</p>
       </div>
     </div>
   </div>

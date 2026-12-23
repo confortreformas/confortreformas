@@ -1,0 +1,77 @@
+---
+import { BUSINESS } from '../config/business.ts';
+import { TEL_URL } from '../lib/contact.ts';
+import { path } from '../lib/paths.ts';
+import Icon from './Icon.astro';
+import Lotus from './Lotus.astro';
+---
+
+<header class="header">
+  <div class="container header__row">
+    <a class="logo" href={path()}><Lotus />{BUSINESS.name}</a>
+    <nav class="header__nav" aria-label="Secciones">
+      <a href={path('#servicios')}>Servicios</a>
+      <a href={path('#como-trabajamos')}>Cómo trabajamos</a>
+      <a href={path('#galeria')}>Galería</a>
+      <a href={path('#contacto')}>Contacto</a>
+    </nav>
+    <a class="header__phone" href={TEL_URL}><Icon name="phone" size={18} />{BUSINESS.phone.display}</a>
+    <a class="btn btn--primary btn--small" href={path('#presupuesto')}>Pedir presupuesto</a>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .header__row {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    min-height: 4.25rem;
+  }
+  .header__nav {
+    display: flex;
+    gap: 1.5rem;
+    margin-left: auto;
+  }
+  .header__nav a,
+  .header__phone {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .header__nav a:hover,
+  .header__phone:hover {
+    color: var(--glaze);
+    text-decoration: underline;
+  }
+  .header__phone {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+  }
+  @media (max-width: 62rem) {
+    .header__nav {
+      display: none;
+    }
+    .header__phone {
+      margin-left: auto;
+    }
+  }
+  @media (max-width: 40rem) {
+    .header__row {
+      gap: 0.75rem;
+      justify-content: space-between;
+    }
+    .header__phone {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import { BUSINESS } from '../config/business.ts';
+import { path } from '../lib/paths.ts';
+import Lotus from './Lotus.astro';
+---
+
+<footer>
+  <div class="container footer__row">
+    <a class="logo" href={path()}><Lotus />{BUSINESS.name}</a>
+    <nav aria-label="Pie de página">
+      <a href={path('#servicios')}>Servicios</a>
+      <a href={path('#galeria')}>Galería</a>
+      <a href={path('#presupuesto')}>Presupuesto</a>
+      <a href={path('aviso-legal.html')}>Aviso legal</a>
+      <a href={path('politica-privacidad.html')}>Privacidad</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 2rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  nav a {
+    color: var(--text);
+    padding-block: 0.4rem;
+  }
+</style>

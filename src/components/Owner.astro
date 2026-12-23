@@ -1,0 +1,14 @@
+---
+/** Datos del titular para los textos legales. Los que faltan no se muestran. */
+import { BUSINESS } from '../config/business.ts';
+import { MAIL_URL, TEL_URL } from '../lib/contact.ts';
+---
+
+<ul>
+  <li>Titular: {BUSINESS.owner}</li>
+  <li>Nombre comercial: {BUSINESS.name}</li>
+  {BUSINESS.taxId && <li>NIF: {BUSINESS.taxId}</li>}
+  {BUSINESS.address && <li>Domicilio: {BUSINESS.address}</li>}
+  <li>Teléfono: <a href={TEL_URL}>{BUSINESS.phone.display}</a></li>
+  <li>Correo electrónico: <a href={MAIL_URL}>{BUSINESS.email}</a></li>
+</ul>

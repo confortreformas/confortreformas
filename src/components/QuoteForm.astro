@@ -1,0 +1,198 @@
+---
+/** Formulario de presupuesto. Sin JavaScript se envía igualmente, como formulario normal, a FormSubmit. */
+import { BUSINESS } from '../config/business.ts';
+import { SERVICES } from '../config/services.ts';
+import { whatsappUrl } from '../lib/contact.ts';
+import { path } from '../lib/paths.ts';
+---
+
+<section class="quote" id="presupuesto">
+  <div class="container section quote__grid">
+    <div>
+      <h2>Pide tu presupuesto</h2>
+      <p>Cuéntanos qué quieres reformar y Leonard te llamará para hablarlo.</p>
+      <p>
+        Si lo tienes más a mano, <a href={whatsappUrl()} target="_blank" rel="noopener">mándanos un WhatsApp</a> con fotos
+        del espacio.
+      </p>
+    </div>
+    <div class="quote__card">
+      <form id="form-presupuesto" action={`https://formsubmit.co/${BUSINESS.email}`} method="post" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="name">Nombre</label>
+            <input id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name" />
+            <p class="error" id="e-name" data-error="name"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Teléfono</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required aria-describedby="e-phone" />
+            <p class="error" id="e-phone" data-error="phone"></p>
+          </div>
+          <div class="field">
+            <label for="email">Correo <span>(opcional)</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="e-email" />
+            <p class="error" id="e-email" data-error="email"></p>
+          </div>
+          <div class="field">
+            <label for="town">Población <span>(opcional)</span></label>
+            <input id="town" name="town" autocomplete="address-level2" maxlength="80" />
+          </div>
+        </div>
+        <fieldset>
+          <legend>¿Qué necesitas? <span>(opcional)</span></legend>
+          {
+            SERVICES.map((service) => (
+              <label class="chip">
+                <input type="checkbox" name="services" value={service.id} />
+                {service.name}
+              </label>
+            ))
+          }
+        </fieldset>
+        <div class="field">
+          <label for="message">Cuéntanos tu reforma</label>
+          <textarea id="message" name="message" rows="4" maxlength="2000" required aria-describedby="e-message"></textarea>
+          <p class="error" id="e-message" data-error="message"></p>
+        </div>
+        <div class="sr-only" aria-hidden="true">
+          <label>No rellenes este campo <input name="_honey" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" name="privacy" value="Aceptada" required aria-describedby="e-privacy" />
+            <span>He leído y acepto la <a href={path('politica-privacidad.html')}>política de privacidad</a>.</span>
+          </label>
+          <p class="error" id="e-privacy" data-error="privacy"></p>
+        </div>
+        <button class="btn btn--primary" type="submit">Enviar solicitud</button>
+        <p class="small">
+          {BUSINESS.owner} usará tus datos solo para contestarte. Puedes pedir que los borre en {BUSINESS.email}.
+        </p>
+        <div class="failure" role="alert" tabindex="-1" data-failure hidden>
+          No se ha podido enviar. <a href={whatsappUrl()} target="_blank" rel="noopener">Mándalo por WhatsApp</a>: el mensaje
+          ya va escrito con tus datos.
+        </div>
+      </form>
+      <div class="success" role="status" tabindex="-1" data-success hidden>
+        <h3>Solicitud enviada</h3>
+        <p>Leonard te llamará al teléfono que nos has dado. Si te corre prisa, llama al {BUSINESS.phone.display}.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/quote-form.ts';
+</script>
+
+<style>
+  .quote {
+    background: var(--mist);
+  }
+  .quote__grid,
+  .row {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .quote__card {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+  }
+  form {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .field label:not(.check),
+  legend {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+    padding: 0;
+  }
+  label span:not(.check span),
+  legend span {
+    font-weight: 400;
+    color: var(--text);
+  }
+  input:not([type='checkbox']),
+  textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #71878b;
+    border-radius: 4px;
+    padding: 0.7rem 0.8rem;
+  }
+  textarea {
+    display: block;
+    resize: vertical;
+  }
+  input[type='checkbox'] {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin: 0;
+    flex: none;
+    accent-color: var(--glaze);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--error);
+    outline: 1px solid var(--error);
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    margin: 0 0.35rem 0.5rem 0;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .chip:has(:checked) {
+    border-color: var(--glaze);
+    background: var(--mist);
+  }
+  .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+  .error {
+    color: var(--error);
+    font-weight: 500;
+    margin: 0.35rem 0 0;
+  }
+  .error:empty {
+    display: none;
+  }
+  .small {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  .failure {
+    border: 1px solid var(--error);
+    padding: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 62rem) {
+    .quote__grid {
+      grid-template-columns: 1fr 1.7fr;
+      gap: 4rem;
+    }
+  }
+</style>

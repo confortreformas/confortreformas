@@ -1,0 +1,31 @@
+---
+/** Flor de loto del logotipo. Usa el color del texto; el pétalo central, --lotus-heart. */
+interface Props {
+  size?: number;
+}
+const { size = 40 } = Astro.props;
+---
+
+<svg width={size} height={size * 0.75} viewBox="0 0 64 48" aria-hidden="true" class="lotus">
+  <g transform="translate(32 45)" fill="currentColor">
+    <path transform="rotate(-72) scale(.82)" d="M0 0C-9-9-9-24 0-36 9-24 9-9 0 0Z"></path>
+    <path transform="rotate(72) scale(.82)" d="M0 0C-9-9-9-24 0-36 9-24 9-9 0 0Z"></path>
+    <path transform="rotate(-37) scale(1.02)" d="M0 0C-10-10-10-25 0-37 10-25 10-10 0 0Z" class="lotus__petal"></path>
+    <path transform="rotate(37) scale(1.02)" d="M0 0C-10-10-10-25 0-37 10-25 10-10 0 0Z" class="lotus__petal"></path>
+    <path d="M0 0C-12-11-12-28 0-42 12-28 12-11 0 0Z" class="lotus__petal lotus__heart"></path>
+  </g>
+</svg>
+
+<style>
+  .lotus {
+    flex: none;
+    overflow: visible;
+  }
+  .lotus__petal {
+    stroke: var(--lotus-gap, #fff);
+    stroke-width: 2.5;
+  }
+  .lotus__heart {
+    fill: var(--lotus-heart, var(--rose));
+  }
+</style>

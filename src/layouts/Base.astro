@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import fontUrl from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import QuickContact from '../components/QuickContact.astro';
+import { BUSINESS } from '../config/business.ts';
+import { path } from '../lib/paths.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Fichero de la página, vacío en la portada. */
+  page?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, page = '', noindex = false, jsonLd } = Astro.props;
+const absolute = (to: string) => new URL(path(to), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={absolute(page)} />}
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={path('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={path('apple-touch-icon.png')} />
+    <meta name="theme-color" content="#0d3a44" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={BUSINESS.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(page)} />
+    <meta property="og:image" content={absolute('og-image.png')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <Header />
+    <main id="contenido"><slot /></main>
+    <Footer />
+    <QuickContact />
+  </body>
+</html>

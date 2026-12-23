@@ -1,0 +1,61 @@
+---
+const STEPS = [
+  ['Nos cuentas la idea', 'Por WhatsApp, por teléfono o con el formulario. Si tienes fotos o medidas, ayudan mucho.'],
+  ['Vemos el espacio', 'Quedamos para verlo, tomar medidas y hablar de materiales y acabados.'],
+  ['Recibes el presupuesto', 'Por escrito y por partidas, para que sepas qué incluye antes de decidir.'],
+  ['Hacemos la obra', 'Leonard coordina los oficios y es tu contacto hasta el último repaso.'],
+];
+---
+
+<section class="process" id="como-trabajamos">
+  <div class="container section">
+    <h2>Cómo trabajamos</h2>
+    <ol>
+      {
+        STEPS.map(([title, text]) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process {
+    background: var(--deep);
+    color: #d5e4e6;
+  }
+  h2,
+  h3 {
+    color: #fff;
+  }
+  ol {
+    list-style: none;
+    counter-reset: step;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 2rem;
+  }
+  li {
+    counter-increment: step;
+    border-top: 2px solid var(--petal);
+    padding-top: 1.25rem;
+  }
+  li::before {
+    content: counter(step);
+    display: block;
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--petal);
+    margin-bottom: 0.75rem;
+  }
+  p {
+    margin: 0;
+  }
+</style>

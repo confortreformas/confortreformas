@@ -1,0 +1,36 @@
+---
+import Owner from '../components/Owner.astro';
+import { BUSINESS, LEGAL_UPDATED } from '../config/business.ts';
+import Base from '../layouts/Base.astro';
+import { path } from '../lib/paths.ts';
+---
+
+<Base
+  title="Aviso legal | Confort Reformas"
+  description="Titular y condiciones de uso de la web de Confort Reformas."
+  page="aviso-legal.html"
+>
+  <article class="section container prose">
+    <h1>Aviso legal</h1>
+    <p>Última actualización: {LEGAL_UPDATED}</p>
+
+    <h2>Titular de la web</h2>
+    <p>Datos del titular, conforme al artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico:</p>
+    <Owner />
+
+    <h2>Para qué sirve esta web</h2>
+    <p>Informa de los servicios de reformas de {BUSINESS.name} en {BUSINESS.area} y permite pedir presupuesto o información. Enviar una solicitud no supone contratar ningún servicio: el alcance, el precio y el plazo de cada obra son los que se acuerden en su presupuesto.</p>
+
+    <h2>Uso y contenidos</h2>
+    <p>Usa la web de forma lícita y no envíes por el formulario datos falsos ni de otras personas sin su permiso. Los textos, el logotipo y las imágenes son del titular o se usan con licencia, y no pueden reproducirse con fines comerciales sin autorización.</p>
+
+    <h2>Enlaces a otros servicios</h2>
+    <p>La web enlaza a servicios de terceros, como WhatsApp. El titular no controla sus contenidos ni sus condiciones.</p>
+
+    <h2>Datos personales</h2>
+    <p>El tratamiento de tus datos se explica en la <a href={path('politica-privacidad.html')}>política de privacidad</a>.</p>
+
+    <h2>Ley aplicable</h2>
+    <p>Se aplica la ley española. Si eres consumidor, son competentes los juzgados de tu domicilio.</p>
+  </article>
+</Base>

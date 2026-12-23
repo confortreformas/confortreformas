@@ -1,0 +1,42 @@
+---
+/** Contacto siempre a mano: botón de WhatsApp en escritorio; barra con llamada y WhatsApp en móvil. */
+import { TEL_URL, whatsappUrl } from '../lib/contact.ts';
+import Icon from './Icon.astro';
+---
+
+<aside class="quick" aria-label="Contacto rápido">
+  <a class="btn btn--primary quick__call" href={TEL_URL}><Icon name="phone" size={20} />Llamar</a>
+  <a class="btn btn--whatsapp" href={whatsappUrl()} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+</aside>
+
+<style>
+  .quick {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 30;
+  }
+  .btn {
+    box-shadow: 0 6px 20px #0b2b3340;
+  }
+  .quick__call {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    .quick {
+      inset: auto 0 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+    .btn {
+      box-shadow: none;
+    }
+    .quick__call {
+      display: inline-flex;
+    }
+  }
+</style>

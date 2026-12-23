@@ -1,0 +1,51 @@
+---
+import { SERVICES } from '../config/services.ts';
+import Icon from './Icon.astro';
+---
+
+<section class="section container" id="servicios">
+  <h2>Todos los oficios de tu reforma</h2>
+  <p class="intro">Puedes encargar uno solo o la obra entera.</p>
+  <ul class="services">
+    {
+      SERVICES.map((service) => (
+        <li>
+          <Icon name={service.id} size={34} />
+          <h3>{service.name}</h3>
+          <p>{service.text}</p>
+          <a href="#presupuesto" data-service={service.id}>
+            Pedir presupuesto<span class="sr-only"> de {service.name.toLowerCase()}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .services {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  li {
+    background: #fff;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  li > :global(svg) {
+    color: var(--glaze);
+    margin-bottom: 1rem;
+  }
+  li a {
+    margin-top: auto;
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+const FAQ = [
+  [
+    '¿Hacéis reformas completas o también trabajos pequeños?',
+    'Las dos cosas. Puedes pedir una vivienda, un baño o una cocina enteros, o un solo oficio, como pintar o cambiar una instalación.',
+  ],
+  [
+    '¿En qué zona trabajáis?',
+    'En Castellón. Dinos en qué población está la vivienda y te confirmamos si llegamos.',
+  ],
+  [
+    '¿Qué necesitáis para darme un presupuesto?',
+    'Saber qué quieres cambiar y ver el espacio. Unas fotos y las medidas aproximadas por WhatsApp sirven para empezar.',
+  ],
+  [
+    '¿Cuánto dura una reforma?',
+    'Depende del tamaño de la obra y de los materiales que elijas. El plazo se habla contigo junto con el presupuesto.',
+  ],
+];
+---
+
+<section class="section container faq" id="preguntas">
+  <h2>Preguntas frecuentes</h2>
+  <div>
+    {
+      FAQ.map(([question, answer]) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    padding: 1.1rem 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  details p {
+    max-width: 42rem;
+    padding-bottom: 0.5rem;
+  }
+  @media (min-width: 62rem) {
+    .faq {
+      display: grid;
+      grid-template-columns: 1fr 1.7fr;
+      gap: 4rem;
+    }
+  }
+</style>

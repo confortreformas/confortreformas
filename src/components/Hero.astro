@@ -1,0 +1,113 @@
+---
+import { Picture } from 'astro:assets';
+import { BUSINESS } from '../config/business.ts';
+import { TEL_URL, whatsappUrl } from '../lib/contact.ts';
+import large from '../assets/portada/1-principal.jpg';
+import small from '../assets/portada/2-detalle.jpg';
+import Icon from './Icon.astro';
+---
+
+<section class="hero">
+  <div class="container hero__grid">
+    <div>
+      <h1>Reformas en Castellón, de la fontanería a la pintura</h1>
+      <p class="hero__lead">
+        Cocinas, baños y viviendas completas. {BUSINESS.owner} se encarga de todos los oficios, así que hablas con una
+        sola persona de principio a fin.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--whatsapp" href={whatsappUrl()} target="_blank" rel="noopener">
+          <Icon name="whatsapp" />Escribir por WhatsApp
+        </a>
+        <a class="btn btn--outline" href={TEL_URL}><Icon name="phone" size={20} />{BUSINESS.phone.display}</a>
+      </div>
+      <p class="hero__alt">¿Prefieres que te llamemos? <a href="#presupuesto">Rellena el formulario</a>.</p>
+    </div>
+    {/* Mosaico de azulejos: dos fotos y dos piezas con el dibujo del loto. */}
+    <div class="mosaic">
+      <Picture
+        src={large}
+        alt=""
+        formats={['avif', 'webp']}
+        widths={[360, 560, 800, 1100]}
+        sizes="(min-width: 62rem) 34rem, 90vw"
+        loading="eager"
+        fetchpriority="high"
+        pictureAttributes={{ class: 'mosaic__large' }}
+      />
+      <div class="tiles"></div>
+      <Picture
+        src={small}
+        alt=""
+        formats={['avif', 'webp']}
+        widths={[200, 300, 540]}
+        sizes="(min-width: 62rem) 17rem, 45vw"
+        loading="eager"
+      />
+      <div class="tiles tiles--dark mosaic__strip"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    background: var(--mist);
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+  .hero__grid {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2.3rem, 1.5rem + 3.4vw, 3.9rem);
+    max-width: 13ch;
+  }
+  .hero__lead {
+    font-size: 1.2rem;
+    max-width: 34rem;
+    margin-bottom: 2rem;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero__alt {
+    margin: 1.25rem 0 0;
+  }
+  .mosaic {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .mosaic > * {
+    aspect-ratio: 1;
+  }
+  .mosaic :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mosaic :global(.mosaic__large) {
+    grid-area: 1 / 1 / 3 / 3;
+  }
+  .mosaic .tiles {
+    background-size: 50%;
+  }
+  .mosaic .mosaic__strip {
+    grid-column: 1 / -1;
+    aspect-ratio: 6;
+    background-size: calc(100% / 6);
+  }
+  @media (min-width: 62rem) {
+    .hero__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .hero__actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>

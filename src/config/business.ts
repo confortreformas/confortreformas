@@ -14,4 +14,4 @@ export const BUSINESS = {
   address: '',
 };
 
-export const LEGAL_UPDATED = '23 de diciembre de 2026';
+export const LEGAL_UPDATED = '24 de diciembre de 2026';

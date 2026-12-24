@@ -3,12 +3,13 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
+import { DICTIONARIES, LOCALES, homeOf } from '../../src/i18n/index.ts';
 
 const DIST = join(import.meta.dirname, '../../dist');
 const base = (process.env.BASE_PATH || '/').replace(/\/$/, '');
 const read = (file: string) => readFileSync(join(DIST, file), 'utf8');
 const dom = (file: string) => new JSDOM(read(file)).window.document;
-const pages = readdirSync(DIST).filter((file) => file.endsWith('.html'));
+const pages = (readdirSync(DIST, { recursive: true }) as string[]).filter((file) => file.endsWith('.html'));
 
 describe.each(pages)('%s', (file) => {
   const doc = dom(file);
@@ -25,7 +26,7 @@ describe.each(pages)('%s', (file) => {
       if (/^(https?|mailto|tel):/.test(href)) continue;
       const [to = '', hash] = href.split('#');
       if (to) expect(to.startsWith(`${base}/`), href).toBe(true);
-      const target = to ? to.slice(base.length + 1) || 'index.html' : file;
+      const target = to ? to.slice(base.length + 1).replace(/(^|\/)$/, '$1index.html') : file;
       expect(existsSync(join(DIST, target)), href).toBe(true);
       if (hash) expect(dom(target).getElementById(hash), href).not.toBeNull();
     }
@@ -39,11 +40,32 @@ describe.each(pages)('%s', (file) => {
   });
 });
 
-describe('portada', () => {
-  const doc = dom('index.html');
+describe.each(LOCALES)('portada en %s', (locale) => {
+  const file = `${homeOf(locale)}index.html`;
+  const doc = dom(file);
 
-  it('es ligera: menos de 60 KB de HTML con los estilos incluidos', () => {
-    expect(Buffer.byteLength(read('index.html'))).toBeLessThan(60_000);
+  it('declara su idioma y enlaza con todas las versiones para los buscadores', () => {
+    expect(doc.documentElement.lang).toBe(locale);
+    expect(doc.title).toBe(DICTIONARIES[locale].meta.title);
+    const alternates = [...doc.querySelectorAll('link[rel="alternate"][hreflang]')];
+    expect(alternates.map((link) => link.getAttribute('hreflang'))).toEqual([...LOCALES, 'x-default']);
+    const own = alternates.find((link) => link.getAttribute('hreflang') === locale)!;
+    expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(own.getAttribute('href'));
+    expect(read('sitemap.xml')).toContain(`<loc>${own.getAttribute('href')}</loc>`);
+  });
+
+  it('el desplegable ofrece todos los idiomas y marca el actual', () => {
+    expect([...doc.querySelectorAll('.lang [data-locale]')].map((a) => a.getAttribute('data-locale'))).toEqual([...LOCALES]);
+    expect(doc.querySelector('.lang [aria-current]')!.getAttribute('data-locale')).toBe(locale);
+  });
+
+  it('manda los servicios en castellano al correo', () => {
+    const values = [...doc.querySelectorAll('input[name="services"]')].map((box) => box.getAttribute('value'));
+    expect(values).toEqual(Object.values(DICTIONARIES.es.services.items).map((item) => item.name));
+  });
+
+  it('es ligera: menos de 65 KB de HTML con los estilos incluidos', () => {
+    expect(Buffer.byteLength(read(file))).toBeLessThan(65_000);
   });
 
   it('describe el negocio para los buscadores', () => {

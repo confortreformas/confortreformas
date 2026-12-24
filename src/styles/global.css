@@ -7,6 +7,17 @@
   src: url('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
   font-weight: 400 900;
   font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+/* Letras del rumano (ă, ș, ț). Solo se descarga en las páginas que las usan. */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F;
 }
 
 :root {
@@ -133,6 +144,10 @@ a {
   color: #fff;
   text-decoration: none;
   cursor: pointer;
+}
+
+.btn > svg {
+  flex: none;
 }
 
 .btn--primary {

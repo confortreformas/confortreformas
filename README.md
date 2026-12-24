@@ -17,11 +17,11 @@ Al llegar un cambio a `main`, GitHub Actions lo prueba y lo publica.
 | Qué | Dónde |
 | --- | --- |
 | Teléfono, correo, NIF y domicilio | `src/config/business.ts` |
-| Servicios | `src/config/services.ts` |
+| Textos de la portada, en los cinco idiomas | `src/i18n/es.ts`, `en.ts`, `fr.ts`, `de.ts` y `ro.ts` |
 | Fotos de la galería | `src/assets/galeria/`, con su descripción en `src/config/gallery.ts` |
 | Fotos de la portada | `src/assets/portada/` (mismos nombres de fichero) |
 | Colores | `:root` en `src/styles/global.css` |
-| Otros textos | el componente de cada sección, en `src/components/` |
+| Textos legales (solo en castellano) | `src/pages/` |
 
 Las fotos se pueden subir tal cual salen del móvil: la construcción las reduce y las
 convierte a AVIF y WebP. Cuando la galería tenga trabajos de Leonard, pon `isSample` en
@@ -31,6 +31,16 @@ Las fotos de ejemplo son gratuitas para uso comercial: el salón es de
 [Unsplash](https://unsplash.com/license) (`photo-1554995207-c18c203602cb`) y las demás, de
 [Pexels](https://www.pexels.com/license/) (35868666, 18861859, 8146322, 7018243, 7166567,
 29181494 y 6474192).
+
+## Idiomas
+
+La web está en castellano (`/`), inglés (`/en/`), francés (`/fr/`), alemán (`/de/`) y rumano
+(`/ro/`). Quien entra en la portada va a su idioma: primero, el que eligió en el desplegable;
+si no eligió, el de su navegador. Un enlace directo a un idioma siempre se respeta, y los
+buscadores no se redirigen, para que Google indexe también la portada castellana.
+
+Al cambiar un texto, cámbialo en los cinco ficheros: los tests fallan si falta alguno. Las
+solicitudes del formulario llegan en castellano e indican el idioma del cliente.
 
 ## Formulario
 

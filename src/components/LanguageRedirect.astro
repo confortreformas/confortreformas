@@ -1,0 +1,29 @@
+---
+/**
+ * Lleva a cada visitante de la portada castellana a su idioma, antes de pintar
+ * la página. Manda el idioma elegido en el desplegable; si no eligió ninguno,
+ * el primero de su navegador que tenga la web.
+ *
+ * Los buscadores se quedan en la página que piden: Google visita con el
+ * navegador en inglés y, si se le redirigiera, no indexaría la portada
+ * castellana. Los demás idiomas los encuentra por las etiquetas hreflang.
+ */
+import { LANGUAGE_KEY, LOCALES } from '../i18n/locales.ts';
+import { path } from '../lib/paths.ts';
+---
+
+<script is:inline define:vars={{ LANGUAGE_KEY, LOCALES, root: path() }}>
+  (() => {
+    if (/bot|crawl|spider|google-inspectiontool|lighthouse/i.test(navigator.userAgent)) return;
+    let chosen = null;
+    try {
+      chosen = localStorage.getItem(LANGUAGE_KEY);
+    } catch {
+      // Sin almacenamiento: quien vuelve al castellano desde otro idioma se queda en él.
+      if (LOCALES.some((code) => document.referrer === `${location.origin}${root}${code}/`)) return;
+    }
+    const wanted = [chosen, ...navigator.languages.map((tag) => tag.slice(0, 2).toLowerCase())];
+    const locale = wanted.find((code) => LOCALES.includes(code));
+    if (locale && locale !== 'es') location.replace(`${root}${locale}/${location.search}${location.hash}`);
+  })();
+</script>

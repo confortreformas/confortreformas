@@ -1,20 +1,32 @@
 ---
-import { SERVICES } from '../config/services.ts';
+import { SERVICE_IDS } from '../config/services.ts';
+import { DICTIONARIES, type Locale } from '../i18n/index.ts';
 import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { services: t, nav } = DICTIONARIES[locale];
+const services = SERVICE_IDS.map((id) => ({ id, ...t.items[id] }));
 ---
 
 <section class="section container" id="servicios">
-  <h2>Un equipo para cada parte de tu reforma</h2>
-  <p class="intro">Contrata un servicio concreto o déjanos la obra completa.</p>
+  <h2>{t.title}</h2>
+  <p class="intro">{t.intro}</p>
   <ul class="services">
     {
-      SERVICES.map((service) => (
+      services.map((service) => (
         <li>
           <Icon name={service.id} size={34} />
           <h3>{service.name}</h3>
           <p>{service.text}</p>
           <a href="#presupuesto" data-service={service.id}>
-            Pedir presupuesto<span class="sr-only"> de {service.name.toLowerCase()}</span>
+            {nav.askQuote}{' '}
+            <span class="sr-only">
+              {t.about} {service.name}
+            </span>
           </a>
         </li>
       ))

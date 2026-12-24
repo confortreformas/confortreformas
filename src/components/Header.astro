@@ -1,22 +1,34 @@
 ---
 import { BUSINESS } from '../config/business.ts';
-import { TEL_URL } from '../lib/contact.ts';
+import { DICTIONARIES, type Locale } from '../i18n/index.ts';
+import { homeOf } from '../i18n/locales.ts';
+import { TEL_URL, phoneText } from '../lib/contact.ts';
 import { path } from '../lib/paths.ts';
 import Icon from './Icon.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
 import Lotus from './Lotus.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { nav: t } = DICTIONARIES[locale];
+const home = path(homeOf(locale));
 ---
 
 <header class="header">
   <div class="container header__row">
-    <a class="logo" href={path()}><Lotus />{BUSINESS.name}</a>
-    <nav class="header__nav" aria-label="Secciones">
-      <a href={path('#servicios')}>Servicios</a>
-      <a href={path('#como-trabajamos')}>Cómo trabajamos</a>
-      <a href={path('#galeria')}>Galería</a>
-      <a href={path('#contacto')}>Contacto</a>
+    <a class="logo" href={home}><Lotus />{BUSINESS.name}</a>
+    <nav class="header__nav" aria-label={t.sections}>
+      <a href={`${home}#servicios`}>{t.services}</a>
+      <a href={`${home}#como-trabajamos`}>{t.process}</a>
+      <a href={`${home}#galeria`}>{t.gallery}</a>
+      <a href={`${home}#contacto`}>{t.contact}</a>
     </nav>
-    <a class="header__phone" href={TEL_URL}><Icon name="phone" size={18} />{BUSINESS.phone.display}</a>
-    <a class="btn btn--primary btn--small" href={path('#presupuesto')}>Pedir presupuesto</a>
+    <a class="header__phone" href={TEL_URL}><Icon name="phone" size={18} />{phoneText(locale)}</a>
+    <LanguageSwitcher locale={locale} />
+    <a class="btn btn--primary btn--small header__quote" href={`${home}#presupuesto`}><span>{t.askQuote}</span><span>{t.quote}</span></a>
   </div>
 </header>
 
@@ -31,12 +43,12 @@ import Lotus from './Lotus.astro';
   .header__row {
     display: flex;
     align-items: center;
-    gap: 1.75rem;
+    gap: 1.25rem;
     min-height: 4.25rem;
   }
   .header__nav {
     display: flex;
-    gap: 1.5rem;
+    gap: 1.25rem;
     margin-left: auto;
   }
   .header__nav a,
@@ -57,7 +69,10 @@ import Lotus from './Lotus.astro';
     gap: 0.4rem;
     font-weight: 700;
   }
-  @media (max-width: 62rem) {
+  .header__quote span:last-child {
+    display: none;
+  }
+  @media (max-width: 72rem) {
     .header__nav {
       display: none;
     }
@@ -67,10 +82,28 @@ import Lotus from './Lotus.astro';
   }
   @media (max-width: 40rem) {
     .header__row {
-      gap: 0.75rem;
-      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .header__row > :global(.lang) {
+      margin-left: auto;
     }
     .header__phone {
+      display: none;
+    }
+    /* En móvil cabe solo la versión corta: «Presupuesto». */
+    .header__quote {
+      padding-inline: 0.7rem;
+      font-size: 0.95rem;
+    }
+    .header__quote span:first-child {
+      display: none;
+    }
+    .header__quote span:last-child {
+      display: inline;
+    }
+  }
+  @media (max-width: 24rem) {
+    .logo > :global(svg) {
       display: none;
     }
   }

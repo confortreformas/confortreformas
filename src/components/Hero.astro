@@ -1,27 +1,31 @@
 ---
 import { Picture } from 'astro:assets';
-import { BUSINESS } from '../config/business.ts';
-import { TEL_URL, whatsappUrl } from '../lib/contact.ts';
+import { DICTIONARIES, type Locale } from '../i18n/index.ts';
+import { TEL_URL, phoneText, whatsappUrl } from '../lib/contact.ts';
 import large from '../assets/portada/1-principal.jpg';
 import small from '../assets/portada/2-detalle.jpg';
 import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { hero: t, whatsappMessage } = DICTIONARIES[locale];
 ---
 
 <section class="hero">
   <div class="container hero__grid">
     <div>
-      <h1>Reformas integrales en Castellón</h1>
-      <p class="hero__lead">
-        Nuestro equipo reúne todos los oficios que necesita tu cocina, tu baño o tu vivienda completa. Planificamos la obra,
-        la coordinamos y te la entregamos terminada.
-      </p>
+      <h1>{t.title}</h1>
+      <p class="hero__lead">{t.lead}</p>
       <div class="hero__actions">
-        <a class="btn btn--whatsapp" href={whatsappUrl()} target="_blank" rel="noopener">
-          <Icon name="whatsapp" />Escribir por WhatsApp
+        <a class="btn btn--whatsapp" href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener">
+          <Icon name="whatsapp" />{t.whatsapp}
         </a>
-        <a class="btn btn--outline" href={TEL_URL}><Icon name="phone" size={20} />{BUSINESS.phone.display}</a>
+        <a class="btn btn--outline" href={TEL_URL}><Icon name="phone" size={20} />{phoneText(locale)}</a>
       </div>
-      <p class="hero__alt">¿Prefieres que te llamemos? <a href="#presupuesto">Rellena el formulario</a>.</p>
+      <p class="hero__alt">{t.callback} <a href="#presupuesto">{t.callbackLink}</a>.</p>
     </div>
     {/* Mosaico de azulejos: dos fotos y dos piezas con el dibujo del loto. */}
     <div class="mosaic">

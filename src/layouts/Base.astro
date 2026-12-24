@@ -3,37 +3,47 @@ import '../styles/global.css';
 import fontUrl from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import LanguageRedirect from '../components/LanguageRedirect.astro';
 import QuickContact from '../components/QuickContact.astro';
 import { BUSINESS } from '../config/business.ts';
+import { DICTIONARIES, LOCALES, homeOf, type Locale } from '../i18n/index.ts';
 import { path } from '../lib/paths.ts';
 
 interface Props {
+  /** Las páginas legales solo existen en castellano, que es la versión vinculante. */
+  locale?: Locale;
   title: string;
   description: string;
-  /** Fichero de la página, vacío en la portada. */
+  /** Ruta de la página dentro de la web: 'aviso-legal.html', 'en/'… */
   page?: string;
+  /** true en las portadas, que existen en todos los idiomas. */
+  translated?: boolean;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, page = '', noindex = false, jsonLd } = Astro.props;
+const { locale = 'es', title, description, page = '', translated = false, noindex = false, jsonLd } = Astro.props;
+const OG_LOCALE: Record<Locale, string> = { es: 'es_ES', en: 'en_GB', fr: 'fr_FR', de: 'de_DE', ro: 'ro_RO' };
 const absolute = (to: string) => new URL(path(to), Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={absolute(page)} />}
+    {translated && LOCALES.map((code) => <link rel="alternate" hreflang={code} href={absolute(homeOf(code))} />)}
+    {translated && <link rel="alternate" hreflang="x-default" href={absolute('')} />}
+    {translated && locale === 'es' && <LanguageRedirect />}
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={path('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={path('apple-touch-icon.png')} />
     <meta name="theme-color" content="#0d3a44" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
     <meta property="og:site_name" content={BUSINESS.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -43,10 +53,10 @@ const absolute = (to: string) => new URL(path(to), Astro.site).href;
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <a class="skip" href="#contenido">Saltar al contenido</a>
-    <Header />
+    <a class="skip" href="#contenido">{DICTIONARIES[locale].nav.skip}</a>
+    <Header locale={locale} />
     <main id="contenido"><slot /></main>
-    <Footer />
-    <QuickContact />
+    <Footer locale={locale} />
+    <QuickContact locale={locale} />
   </body>
 </html>

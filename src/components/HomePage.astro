@@ -1,0 +1,53 @@
+---
+/** Portada completa en un idioma. */
+import Contact from './Contact.astro';
+import Faq from './Faq.astro';
+import Gallery from './Gallery.astro';
+import Hero from './Hero.astro';
+import Process from './Process.astro';
+import QuoteForm from './QuoteForm.astro';
+import Services from './Services.astro';
+import { BUSINESS } from '../config/business.ts';
+import { SERVICE_IDS } from '../config/services.ts';
+import { DICTIONARIES, homeOf, type Locale } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { path } from '../lib/paths.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = DICTIONARIES[locale];
+const { title, description } = t.meta;
+const root = new URL(path(), Astro.site).href;
+const url = new URL(path(homeOf(locale)), Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  '@id': `${root}#negocio`,
+  name: BUSINESS.name,
+  url,
+  image: `${root}og-image.png`,
+  description,
+  telephone: BUSINESS.phone.e164,
+  email: BUSINESS.email,
+  founder: { '@type': 'Person', name: BUSINESS.owner },
+  address: { '@type': 'PostalAddress', addressRegion: BUSINESS.area, addressCountry: 'ES' },
+  areaServed: BUSINESS.area,
+  makesOffer: SERVICE_IDS.map((id) => t.services.items[id]).map((service) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name: service.name, description: service.text },
+  })),
+};
+---
+
+<Base {locale} {title} {description} {jsonLd} page={homeOf(locale)} translated>
+  <Hero {locale} />
+  <Services {locale} />
+  <Process {locale} />
+  <Gallery {locale} />
+  <QuoteForm {locale} />
+  <Faq {locale} />
+  <Contact {locale} />
+</Base>

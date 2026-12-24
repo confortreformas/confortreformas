@@ -1,12 +1,20 @@
 ---
 /** Contacto siempre a mano: botón de WhatsApp en escritorio; barra con llamada y WhatsApp en móvil. */
+import { DICTIONARIES, type Locale } from '../i18n/index.ts';
 import { TEL_URL, whatsappUrl } from '../lib/contact.ts';
 import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { quick: t, whatsappMessage } = DICTIONARIES[locale];
 ---
 
-<aside class="quick" aria-label="Contacto rápido">
-  <a class="btn btn--primary quick__call" href={TEL_URL}><Icon name="phone" size={20} />Llamar</a>
-  <a class="btn btn--whatsapp" href={whatsappUrl()} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+<aside class="quick" aria-label={t.label}>
+  <a class="btn btn--primary quick__call" href={TEL_URL}><Icon name="phone" size={20} />{t.call}</a>
+  <a class="btn btn--whatsapp" href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
 </aside>
 
 <style>
@@ -34,6 +42,7 @@ import Icon from './Icon.astro';
     }
     .btn {
       box-shadow: none;
+      padding-inline: 0.5rem;
     }
     .quick__call {
       display: inline-flex;

@@ -1,57 +1,69 @@
 ---
 /** Formulario de presupuesto. Sin JavaScript se envía igualmente, como formulario normal, a FormSubmit. */
 import { BUSINESS } from '../config/business.ts';
-import { SERVICES } from '../config/services.ts';
-import { whatsappUrl } from '../lib/contact.ts';
+import { SERVICE_IDS } from '../config/services.ts';
+import { DICTIONARIES, type Locale } from '../i18n/index.ts';
+import { phoneText, whatsappUrl } from '../lib/contact.ts';
 import { path } from '../lib/paths.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { form: t, services, whatsappMessage } = DICTIONARIES[locale];
+/** Al correo llegan siempre en castellano, sea cual sea el idioma de la web. */
+const inSpanish = DICTIONARIES.es.services.items;
+const language = new Intl.DisplayNames('es', { type: 'language' }).of(locale);
 ---
 
 <section class="quote" id="presupuesto">
   <div class="container section quote__grid">
     <div>
-      <h2>Pide tu presupuesto</h2>
-      <p>Cuéntanos qué quieres reformar y nuestro equipo te llamará para estudiarlo contigo.</p>
+      <h2>{t.title}</h2>
+      <p>{t.intro}</p>
       <p>
-        Si lo tienes más a mano, <a href={whatsappUrl()} target="_blank" rel="noopener">mándanos un WhatsApp</a> con fotos
-        del espacio.
+        {t.whatsappBefore} <a href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener">{t.whatsappLink}</a>{' '}
+        {t.whatsappAfter}
       </p>
     </div>
     <div class="quote__card">
-      <form id="form-presupuesto" action={`https://formsubmit.co/${BUSINESS.email}`} method="post" novalidate>
+      <form id="form-presupuesto" action={`https://formsubmit.co/${BUSINESS.email}`} method="post" novalidate data-errors={JSON.stringify(t.errors)} data-sending={t.sending}>
+        <input type="hidden" name="language" value={language} />
         <div class="row">
           <div class="field">
-            <label for="name">Nombre</label>
+            <label for="name">{t.name}</label>
             <input id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name" />
             <p class="error" id="e-name" data-error="name"></p>
           </div>
           <div class="field">
-            <label for="phone">Teléfono</label>
+            <label for="phone">{t.phone}</label>
             <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required aria-describedby="e-phone" />
             <p class="error" id="e-phone" data-error="phone"></p>
           </div>
           <div class="field">
-            <label for="email">Correo <span>(opcional)</span></label>
+            <label for="email">{t.email} <span>({t.optional})</span></label>
             <input id="email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="e-email" />
             <p class="error" id="e-email" data-error="email"></p>
           </div>
           <div class="field">
-            <label for="town">Población <span>(opcional)</span></label>
+            <label for="town">{t.town} <span>({t.optional})</span></label>
             <input id="town" name="town" autocomplete="address-level2" maxlength="80" />
           </div>
         </div>
         <fieldset>
-          <legend>¿Qué necesitas? <span>(opcional)</span></legend>
+          <legend>{t.services} <span>({t.optional})</span></legend>
           {
-            SERVICES.map((service) => (
+            SERVICE_IDS.map((id) => (
               <label class="chip">
-                <input type="checkbox" name="services" value={service.id} />
-                {service.name}
+                <input type="checkbox" name="services" value={inSpanish[id].name} data-id={id} />
+                {services.items[id].name}
               </label>
             ))
           }
         </fieldset>
         <div class="field">
-          <label for="message">Cuéntanos tu reforma</label>
+          <label for="message">{t.message}</label>
           <textarea id="message" name="message" rows="4" maxlength="2000" required aria-describedby="e-message"></textarea>
           <p class="error" id="e-message" data-error="message"></p>
         </div>
@@ -61,22 +73,21 @@ import { path } from '../lib/paths.ts';
         <div class="field">
           <label class="check">
             <input type="checkbox" name="privacy" value="Aceptada" required aria-describedby="e-privacy" />
-            <span>He leído y acepto la <a href={path('politica-privacidad.html')}>política de privacidad</a>.</span>
+            <span>{t.privacyBefore} <a href={path('politica-privacidad.html')}>{t.privacyLink}</a>.</span>
           </label>
           <p class="error" id="e-privacy" data-error="privacy"></p>
         </div>
-        <button class="btn btn--primary" type="submit">Enviar solicitud</button>
+        <button class="btn btn--primary" type="submit">{t.submit}</button>
         <p class="small">
-          {BUSINESS.name} usará tus datos solo para contestarte. Puedes pedir que los borre en {BUSINESS.email}.
+          {t.dataNote} {BUSINESS.email}.
         </p>
         <div class="failure" role="alert" tabindex="-1" data-failure hidden>
-          No se ha podido enviar. <a href={whatsappUrl()} target="_blank" rel="noopener">Mándalo por WhatsApp</a>: el mensaje
-          ya va escrito con tus datos.
+          {t.failure} <a href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener">{t.failureLink}</a>: {t.failureAfter}
         </div>
       </form>
       <div class="success" role="status" tabindex="-1" data-success hidden>
-        <h3>Solicitud enviada</h3>
-        <p>Nuestro equipo te llamará al teléfono que nos has dado. Si te corre prisa, llama al {BUSINESS.phone.display}.</p>
+        <h3>{t.successTitle}</h3>
+        <p>{t.success} {phoneText(locale)}.</p>
       </div>
     </div>
   </div>

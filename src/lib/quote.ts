@@ -1,18 +1,21 @@
 /** Lógica del formulario de presupuesto, sin DOM: validar, dar formato y enviar. */
-import { SERVICES } from '../config/services.ts';
-
 export interface Quote {
   name: string;
   phone: string;
   email: string;
   town: string;
+  /** Nombres de los servicios en castellano, que es como llegan al correo. */
   services: string[];
   message: string;
   privacy: boolean;
+  /** Idioma en el que se rellenó el formulario, en castellano. */
+  language: string;
 }
 
 export type Field = 'name' | 'phone' | 'email' | 'message' | 'privacy';
-export type Errors = Partial<Record<Field, string>>;
+/** Los textos de cada error están en src/i18n/<idioma>.ts › form.errors. */
+export type ErrorCode = Field | 'phoneMissing';
+export type Errors = Partial<Record<Field, ErrorCode>>;
 
 /** Acepta teléfonos españoles e internacionales, con espacios, puntos o guiones. */
 export function isPhone(value: string): boolean {
@@ -22,26 +25,25 @@ export function isPhone(value: string): boolean {
 
 export function validate(quote: Quote): Errors {
   const errors: Errors = {};
-  if (quote.name.trim().length < 2) errors.name = 'Escribe tu nombre.';
-  if (!quote.phone.trim()) errors.phone = 'Escribe un teléfono para poder llamarte.';
-  else if (!isPhone(quote.phone)) errors.phone = 'Revisa el teléfono: debe tener 9 cifras.';
-  if (quote.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(quote.email.trim()))
-    errors.email = 'Revisa el correo: debe ser como nombre@ejemplo.com.';
-  if (quote.message.trim().length < 10) errors.message = 'Cuéntanos en una frase qué quieres reformar.';
-  if (!quote.privacy) errors.privacy = 'Marca la casilla para que podamos usar tus datos y contestarte.';
+  if (quote.name.trim().length < 2) errors.name = 'name';
+  if (!quote.phone.trim()) errors.phone = 'phoneMissing';
+  else if (!isPhone(quote.phone)) errors.phone = 'phone';
+  if (quote.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(quote.email.trim())) errors.email = 'email';
+  if (quote.message.trim().length < 10) errors.message = 'message';
+  if (!quote.privacy) errors.privacy = 'privacy';
   return errors;
 }
 
 /** Filas del correo, en castellano y sin las vacías. */
 export function describe(quote: Quote): [string, string][] {
-  const services = SERVICES.filter((s) => quote.services.includes(s.id)).map((s) => s.name);
   const rows: [string, string][] = [
     ['Nombre', quote.name.trim()],
     ['Teléfono', quote.phone.trim()],
     ['Correo', quote.email.trim()],
     ['Población', quote.town.trim()],
-    ['Servicios', services.join(', ')],
+    ['Servicios', quote.services.join(', ')],
     ['Mensaje', quote.message.trim()],
+    ['Idioma del cliente', quote.language],
   ];
   return rows.filter(([, value]) => value);
 }

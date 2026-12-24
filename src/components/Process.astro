@@ -1,18 +1,20 @@
 ---
-const STEPS = [
-  ['Nos cuentas la idea', 'Por WhatsApp, por teléfono o con el formulario. Si tienes fotos o medidas, ayudan mucho.'],
-  ['Vemos el espacio', 'Quedamos para verlo, tomar medidas y hablar de materiales y acabados.'],
-  ['Recibes el presupuesto', 'Por escrito y por partidas, para que sepas qué incluye antes de decidir.'],
-  ['Hacemos la obra', 'Nuestro equipo ejecuta y coordina todos los trabajos, y revisa contigo el resultado antes de darlo por terminado.'],
-];
+import { DICTIONARIES, type Locale } from '../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { process: t } = DICTIONARIES[locale];
 ---
 
 <section class="process" id="como-trabajamos">
   <div class="container section">
-    <h2>Cómo trabajamos</h2>
+    <h2>{t.title}</h2>
     <ol>
       {
-        STEPS.map(([title, text]) => (
+        t.steps.map(({ title, text }) => (
           <li>
             <h3>{title}</h3>
             <p>{text}</p>

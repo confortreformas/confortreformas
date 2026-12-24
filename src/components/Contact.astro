@@ -1,24 +1,32 @@
 ---
 import { BUSINESS } from '../config/business.ts';
-import { MAIL_URL, TEL_URL, whatsappUrl } from '../lib/contact.ts';
+import { DICTIONARIES, type Locale } from '../i18n/index.ts';
+import { MAIL_URL, TEL_URL, phoneText, whatsappUrl } from '../lib/contact.ts';
 import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { contact: t, whatsappMessage } = DICTIONARIES[locale];
 ---
 
 <section class="contact" id="contacto">
   <div class="container section">
-    <h2>Habla con nuestro equipo</h2>
-    <p>{BUSINESS.name}, reformas integrales en {BUSINESS.area}. Persona de contacto: {BUSINESS.owner}.</p>
+    <h2>{t.title}</h2>
+    <p>{t.text} {t.person} {BUSINESS.owner}.</p>
     <ul>
       <li>
-        <a href={whatsappUrl()} target="_blank" rel="noopener">
-          <Icon name="whatsapp" size={28} /><span>WhatsApp<strong>{BUSINESS.phone.display}</strong></span>
+        <a href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener">
+          <Icon name="whatsapp" size={28} /><span>WhatsApp<strong>{phoneText(locale)}</strong></span>
         </a>
       </li>
       <li>
-        <a href={TEL_URL}><Icon name="phone" size={28} /><span>Teléfono<strong>{BUSINESS.phone.display}</strong></span></a>
+        <a href={TEL_URL}><Icon name="phone" size={28} /><span>{t.phone}<strong>{phoneText(locale)}</strong></span></a>
       </li>
       <li>
-        <a href={MAIL_URL}><Icon name="mail" size={28} /><span>Correo<strong>{BUSINESS.email}</strong></span></a>
+        <a href={MAIL_URL}><Icon name="mail" size={28} /><span>{t.email}<strong>{BUSINESS.email}</strong></span></a>
       </li>
     </ul>
   </div>

@@ -1,33 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-
-/** Simula FormSubmit y corta el resto de internet: los tests nunca mandan correos de verdad. */
-async function mockEmail(page: Page, success: boolean): Promise<Record<string, string>[]> {
-  const sent: Record<string, string>[] = [];
-  await page.route(/^https?:\/\/(?!localhost)/, (route) => {
-    if (!route.request().url().includes('formsubmit.co')) return route.abort();
-    if (route.request().method() === 'POST') sent.push(route.request().postDataJSON());
-    return route.fulfill({
-      json: { success: String(success) },
-      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
-    });
-  });
-  return sent;
-}
-
-async function fill(page: Page): Promise<void> {
-  await page.getByLabel('Nombre').fill('Ana Pérez');
-  await page.getByLabel('Teléfono', { exact: true }).fill('612 345 678');
-  await page.getByLabel('Cuéntanos tu reforma').fill('Quiero reformar el baño');
-  await page.getByRole('checkbox', { name: /política de privacidad/ }).check();
-}
+import { expect, test } from '@playwright/test';
+import { DICTIONARIES, LOCALES, homeOf } from '../../src/i18n/index.ts';
+import { fillForm, mockEmail } from './fixtures.ts';
 
 test('la solicitud se envía y se confirma', async ({ page }) => {
   const sent = await mockEmail(page, true);
   await page.goto('/');
   await page.getByRole('link', { name: 'Pedir presupuesto de alicatado' }).click();
   await expect(page.getByRole('checkbox', { name: 'Alicatado' })).toBeChecked();
-  await fill(page);
+  await fillForm(page);
   await page.getByRole('button', { name: 'Enviar solicitud' }).click();
   await expect(page.getByRole('heading', { name: 'Solicitud enviada' })).toBeVisible();
   expect(sent).toHaveLength(1);
@@ -37,7 +18,7 @@ test('la solicitud se envía y se confirma', async ({ page }) => {
 test('si el correo falla, ofrece mandar lo escrito por WhatsApp', async ({ page }) => {
   await mockEmail(page, false);
   await page.goto('/');
-  await fill(page);
+  await fillForm(page);
   await page.getByRole('button', { name: 'Enviar solicitud' }).click();
   const link = page.getByRole('link', { name: 'Mándalo por WhatsApp' });
   await expect(link).toBeVisible();
@@ -63,11 +44,29 @@ test('WhatsApp está siempre a la vista', async ({ page }) => {
   await expect(button).toHaveAttribute('href', /^https:\/\/wa\.me\/34624168354\?text=/);
 });
 
-for (const path of ['/', '/aviso-legal.html', '/politica-privacidad.html']) {
+for (const path of [...LOCALES.map((locale) => `/${homeOf(locale)}`), '/aviso-legal.html', '/politica-privacidad.html']) {
   test(`${path} es accesible y no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // En móvil innerWidth crece con el contenido: hay que comparar con el ancho real de la pantalla.
+    for (const width of [page.viewportSize()!.width, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `a ${width} px`).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
+for (const locale of LOCALES) {
+  test(`el formulario funciona en ${locale} y avisa del idioma del cliente`, async ({ page }) => {
+    const t = DICTIONARIES[locale].form;
+    const sent = await mockEmail(page, true);
+    await page.goto(`/${homeOf(locale)}`);
+    await page.getByRole('button', { name: t.submit }).click();
+    await expect(page.getByText(t.errors.phoneMissing)).toBeVisible();
+    await fillForm(page, locale);
+    await page.getByRole('button', { name: t.submit }).click();
+    await expect(page.getByRole('heading', { name: t.successTitle })).toBeVisible();
+    expect(sent[0]!['Idioma del cliente']).toBe(new Intl.DisplayNames('es', { type: 'language' }).of(locale));
   });
 }

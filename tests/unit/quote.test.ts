@@ -7,9 +7,10 @@ const quote: Quote = {
   phone: '612 345 678',
   email: '',
   town: 'Benicàssim',
-  services: ['alicatado', 'pintura'],
+  services: ['Alicatado', 'Pintura'],
   message: 'Reformar el baño entero',
   privacy: true,
+  language: 'alemán',
 };
 
 const reply = (body: unknown, ok = true) =>
@@ -20,7 +21,7 @@ describe('validación', () => {
 
   it('señala todo lo que falta', () => {
     const empty = { ...quote, name: '', phone: '', message: '', privacy: false };
-    expect(Object.keys(validate(empty))).toEqual(['name', 'phone', 'message', 'privacy']);
+    expect(validate(empty)).toEqual({ name: 'name', phone: 'phoneMissing', message: 'message', privacy: 'privacy' });
   });
 
   it('el correo es opcional, pero si se escribe debe ser válido', () => {
@@ -35,8 +36,8 @@ describe('validación', () => {
 });
 
 describe('contenido', () => {
-  it('omite los campos vacíos y usa los nombres de los servicios', () => {
-    expect(rows(quote).map(([key]) => key)).toEqual(['Nombre', 'Teléfono', 'Población', 'Servicios', 'Mensaje']);
+  it('omite los campos vacíos e indica el idioma del cliente', () => {
+    expect(rows(quote).map(([key]) => key)).toEqual(['Nombre', 'Teléfono', 'Población', 'Servicios', 'Mensaje', 'Idioma del cliente']);
     expect(asText(quote)).toContain('Servicios: Alicatado, Pintura');
   });
 

@@ -1,18 +1,28 @@
 ---
 import { BUSINESS } from '../config/business.ts';
+import { DICTIONARIES, type Locale } from '../i18n/index.ts';
+import { homeOf } from '../i18n/locales.ts';
 import { path } from '../lib/paths.ts';
 import Lotus from './Lotus.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { nav: t } = DICTIONARIES[locale];
+const home = path(homeOf(locale));
 ---
 
 <footer>
   <div class="container footer__row">
-    <a class="logo" href={path()}><Lotus />{BUSINESS.name}</a>
-    <nav aria-label="Pie de página">
-      <a href={path('#servicios')}>Servicios</a>
-      <a href={path('#galeria')}>Galería</a>
-      <a href={path('#presupuesto')}>Presupuesto</a>
-      <a href={path('aviso-legal.html')}>Aviso legal</a>
-      <a href={path('politica-privacidad.html')}>Privacidad</a>
+    <a class="logo" href={home}><Lotus />{BUSINESS.name}</a>
+    <nav aria-label={t.footer}>
+      <a href={`${home}#servicios`}>{t.services}</a>
+      <a href={`${home}#galeria`}>{t.gallery}</a>
+      <a href={`${home}#presupuesto`}>{t.quote}</a>
+      <a href={path('aviso-legal.html')}>{t.legal}</a>
+      <a href={path('politica-privacidad.html')}>{t.privacy}</a>
     </nav>
   </div>
 </footer>

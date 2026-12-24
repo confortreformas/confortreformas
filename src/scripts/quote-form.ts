@@ -1,11 +1,12 @@
 /** Conecta el formulario de presupuesto con la lógica de src/lib/quote.ts. */
 import { BUSINESS } from '../config/business.ts';
 import { whatsappUrl } from '../lib/contact.ts';
-import { asText, send, validate, type Errors, type Quote } from '../lib/quote.ts';
+import { asText, send, validate, type ErrorCode, type Errors, type Quote } from '../lib/quote.ts';
 
 const form = document.querySelector<HTMLFormElement>('#form-presupuesto')!;
 const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
 const failure = form.querySelector<HTMLElement>('[data-failure]')!;
+const messages = JSON.parse(form.dataset.errors!) as Record<ErrorCode, string>;
 const success = document.querySelector<HTMLElement>('[data-success]')!;
 
 function read(): Quote {
@@ -19,13 +20,15 @@ function read(): Quote {
     services: data.getAll('services').map(String),
     message: text('message'),
     privacy: data.has('privacy'),
+    language: text('language'),
   };
 }
 
 function showErrors(errors: Errors): void {
   for (const slot of form.querySelectorAll<HTMLElement>('[data-error]')) {
     const field = slot.dataset.error as keyof Errors;
-    const message = errors[field] ?? '';
+    const code = errors[field];
+    const message = code ? messages[code] : '';
     slot.textContent = message;
     form.querySelector(`[name="${field}"]`)?.setAttribute('aria-invalid', String(Boolean(message)));
   }
@@ -44,7 +47,7 @@ form.addEventListener('submit', async (event) => {
   const isBot = Boolean(new FormData(form).get('_honey'));
   const label = button.textContent;
   button.disabled = true;
-  button.textContent = 'Enviando…';
+  button.textContent = form.dataset.sending!;
   try {
     if (!isBot) await send(quote, BUSINESS.email);
     form.hidden = true;
@@ -63,7 +66,7 @@ form.addEventListener('submit', async (event) => {
 // Las tarjetas de servicio dejan marcado su servicio en el formulario.
 for (const link of document.querySelectorAll<HTMLElement>('[data-service]')) {
   link.addEventListener('click', () => {
-    const box = form.querySelector<HTMLInputElement>(`[name="services"][value="${link.dataset.service}"]`);
+    const box = form.querySelector<HTMLInputElement>(`[name="services"][data-id="${link.dataset.service}"]`);
     if (box) box.checked = true;
   });
 }
